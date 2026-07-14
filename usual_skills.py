@@ -1,6 +1,7 @@
 import os
 import sys
 import subprocess
+import xml.etree.ElementTree as ET
 
 def ensure_dependencies(packages: list):
     """
@@ -8,7 +9,6 @@ def ensure_dependencies(packages: list):
     """
     for package in packages:
         try:
-            # Handle package name mapping (e.g., python-docx imports as docx)
             import_name = package.split("==")[0]
             if import_name == "python-docx":
                 import_name = "docx"
@@ -20,9 +20,10 @@ def ensure_dependencies(packages: list):
             subprocess.check_call([sys.executable, "-m", "pip", "install", package])
 
 # Ensure basic data processing, doc reading, and GUI libraries are available
-ensure_dependencies(["openpyxl", "pandas", "PySide6", "pyinstaller", "python-docx", "pypdf"])
+ensure_dependencies(["openpyxl", "pandas", "PySide6", "pyinstaller", "python-docx", "pypdf", "requests"])
 
 import pandas as pd
+import requests
 import docx
 import pypdf
 from PySide6.QtWidgets import QApplication, QMainWindow, QPushButton, QVBoxLayout, QWidget, QFileDialog, QLabel, QLineEdit, QTextEdit
@@ -161,10 +162,7 @@ def excel_split_by_column(filepath: str, split_column: str, output_dir: str) -> 
 
 def excel_quick_summary(filepath: str, preview_rows: int = 5) -> str:
     """
-    Reads an Excel/CSV file and outputs a clean text summary, including sheet names, columns, dimensions, and head preview.
-    Args:
-        filepath (str): Path to the Excel/CSV file.
-        preview_rows (int): Number of preview rows to output.
+    Reads an Excel/CSV file and outputs a clean text summary.
     """
     if not os.path.exists(filepath):
         return f"Error: File '{filepath}' does not exist."
@@ -197,9 +195,6 @@ def excel_quick_summary(filepath: str, preview_rows: int = 5) -> str:
 def doc_read_text(filepath: str, max_chars: int = 2000) -> str:
     """
     Reads and extracts text from Word (.docx), PDF (.pdf), Text (.txt), or CSV files.
-    Args:
-        filepath (str): Path to the target document.
-        max_chars (int): Maximum character length to return (prevents terminal buffer / context window overflow).
     """
     if not os.path.exists(filepath):
         return f"Error: File '{filepath}' does not exist."
@@ -207,39 +202,120 @@ def doc_read_text(filepath: str, max_chars: int = 2000) -> str:
     ext = os.path.splitext(filepath)[1].lower()
     try:
         text_content = ""
-        
         if ext == '.txt':
             with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
                 text_content = f.read()
-                
         elif ext == '.docx':
             doc = docx.Document(filepath)
             fullText = []
             for para in doc.paragraphs:
                 fullText.append(para.text)
             text_content = "\n".join(fullText)
-            
         elif ext == '.pdf':
             reader = pypdf.PdfReader(filepath)
             fullText = []
-            # Read first few pages to stay within max_chars budget
             for i in range(min(5, len(reader.pages))):
                 fullText.append(reader.pages[i].extract_text())
             text_content = "\n".join(fullText)
-            
         elif ext == '.csv':
             df = pd.read_csv(filepath)
             text_content = df.to_string()
-            
         else:
             return f"Unsupported format '{ext}'. Supported formats: .txt, .docx, .pdf, .csv"
             
-        # Truncate for optimal context reading
         if len(text_content) > max_chars:
             return text_content[:max_chars] + f"\n\n[Content truncated. Total characters: {len(text_content)}]"
         return text_content
     except Exception as e:
         return f"Error reading document '{filepath}': {e}"
+
+def excel_remove_duplicates(filepath: str, columns: list, output_filepath: str) -> str:
+    """
+    Reads an Excel/CSV file, removes duplicate rows based on specific columns, and writes the results to a new Excel file.
+    """
+    if not os.path.exists(filepath):
+        return f"Error: File '{filepath}' does not exist."
+        
+    try:
+        if filepath.endswith('.csv'):
+            df = pd.read_csv(filepath)
+        else:
+            df = pd.read_excel(filepath)
+            
+        initial_count = len(df)
+        
+        if columns:
+            for col in columns:
+                if col not in df.columns:
+                    return f"Error: Deduplication column '{col}' not found. Available: {list(df.columns)}"
+            df_cleaned = df.drop_duplicates(subset=columns)
+        else:
+            df_cleaned = df.drop_duplicates()
+            
+        removed_count = initial_count - len(df_cleaned)
+        df_cleaned.to_excel(output_filepath, index=False)
+        return f"Deduplication completed. Removed {removed_count} duplicate rows. Saved clean sheet to: {output_filepath}"
+    except Exception as e:
+        return f"Error removing duplicates: {e}"
+
+def web_scrape_currency_rates(output_filepath: str) -> str:
+    """
+    Legally and compliantly fetches the latest global currency exchange rates relative to USD from a free open API,
+    and writes them into a clean, formatted Excel sheet.
+    """
+    url = "https://open.er-api.com/v6/latest/USD"
+    try:
+        response = requests.get(url, timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("result") == "success":
+                rates = data.get("rates", {})
+                rates_list = [{"Currency": k, "Rate_to_USD": v} for k, v in rates.items()]
+                df = pd.DataFrame(rates_list)
+                df.to_excel(output_filepath, index=False)
+                return f"Successfully fetched {len(rates)} currency exchange rates and saved to: {output_filepath}"
+            else:
+                return "Failed to fetch exchange rates: API returned error."
+        else:
+            return f"Failed to connect to API. Status code: {response.status_code}"
+    except Exception as e:
+        return f"Error fetching currency rates: {e}"
+
+def web_scrape_rss_feed(feed_url: str, output_filepath: str) -> str:
+    """
+    Legally and compliantly fetches any public RSS news feed, parses the article titles,
+    descriptions, links, and dates, and exports them directly into an Excel sheet.
+    """
+    try:
+        headers = {"User-Agent": "UsualSkillBot/1.0 (Office Automation Scraper)"}
+        response = requests.get(feed_url, headers=headers, timeout=15)
+        if response.status_code != 200:
+            return f"Failed to fetch RSS feed. Status code: {response.status_code}"
+            
+        root = ET.fromstring(response.content)
+        articles = []
+        
+        for item in root.findall('.//item'):
+            title = item.find('title')
+            link = item.find('link')
+            description = item.find('description')
+            pubDate = item.find('pubDate')
+            
+            articles.append({
+                "Title": title.text if title is not None else "",
+                "Link": link.text if link is not None else "",
+                "Description": description.text if description is not None else "",
+                "Published_Date": pubDate.text if pubDate is not None else ""
+            })
+            
+        if not articles:
+            return "No articles found in the RSS feed (verify the feed is in RSS 2.0 format)."
+            
+        df = pd.DataFrame(articles)
+        df.to_excel(output_filepath, index=False)
+        return f"Successfully crawled {len(articles)} articles from RSS feed and saved to: {output_filepath}"
+    except Exception as e:
+        return f"Error scraping RSS feed: {e}"
 
 def generate_pyside_gui_app(app_title: str, script_name: str, target_dir: str) -> str:
     """
