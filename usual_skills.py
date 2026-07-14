@@ -324,7 +324,8 @@ def generate_pyside_gui_app(app_title: str, script_name: str, target_dir: str) -
     os.makedirs(target_dir, exist_ok=True)
     gui_file_path = os.path.join(target_dir, f"{script_name}_app.py")
     
-    code = f"""import sys
+    # Using simple replace formatting instead of f-string to prevent brace escaping errors
+    code = """import sys
 import os
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QPushButton, QLabel, QFileDialog, QTextEdit, QLineEdit)
@@ -334,51 +335,51 @@ from PySide6.QtCore import Qt
 class OfficeToolWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("{app_title}")
+        self.setWindowTitle("{APP_TITLE}")
         self.resize(600, 450)
         
         self.setStyleSheet(\"\"\"
-            QMainWindow {{
+            QMainWindow {
                 background-color: #1e1e24;
-            }}
-            QLabel {{
+            }
+            QLabel {
                 color: #e5e5e5;
                 font-size: 13px;
                 font-family: 'Segoe UI', Arial;
-            }}
-            QPushButton {{
+            }
+            QPushButton {
                 background-color: #3f51b5;
                 color: white;
                 border-radius: 4px;
                 padding: 8px 16px;
                 font-weight: bold;
                 font-size: 13px;
-            }}
-            QPushButton:hover {{
+            }
+            QPushButton:hover {
                 background-color: #5c6bc0;
-            }}
-            QLineEdit {{
+            }
+            QLineEdit {
                 background-color: #2b2b36;
                 color: #ffffff;
                 border: 1px solid #4f4f5f;
                 border-radius: 4px;
                 padding: 6px;
-            }}
-            QTextEdit {{
+            }
+            QTextEdit {
                 background-color: #2b2b36;
                 color: #a5d6a7;
                 border: 1px solid #4f4f5f;
                 border-radius: 4px;
                 font-family: Consolas, monospace;
                 font-size: 12px;
-            }}
+            }
         \"\"\")
 
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         layout = QVBoxLayout(central_widget)
         
-        layout.addWidget(QLabel("<h2>{app_title}</h2>"))
+        layout.addWidget(QLabel("<h2>{APP_TITLE}</h2>"))
         
         self.lbl_folder = QLabel("No folder selected.")
         layout.addWidget(self.lbl_folder)
@@ -420,7 +421,7 @@ class OfficeToolWindow(QMainWindow):
         
         try:
             import sys
-            sys.path.append(r"{os.path.dirname(__file__)}")
+            sys.path.append(r"{DIR_NAME}")
             import usual_skills
             result = usual_skills.excel_merge_sheets(self.selected_dir, output_path)
             self.log_area.append(result)
@@ -433,6 +434,7 @@ if __name__ == '__main__':
     window.show()
     sys.exit(app.exec())
 """
+    code = code.replace("{APP_TITLE}", app_title).replace("{DIR_NAME}", os.path.dirname(__file__))
     with open(gui_file_path, 'w', encoding='utf-8') as f:
         f.write(code)
     return f"Successfully generated PySide6 Desktop GUI application file at: {gui_file_path}"
