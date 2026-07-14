@@ -317,6 +317,40 @@ def web_scrape_rss_feed(feed_url: str, output_filepath: str) -> str:
     except Exception as e:
         return f"Error scraping RSS feed: {e}"
 
+def web_scrape_github_repos(query: str, output_filepath: str, sort: str = "stars", limit: int = 20) -> str:
+    """
+    Searches GitHub for repositories matching a query (e.g. unity language:csharp) and saves them in an Excel sheet.
+    """
+    url = f"https://api.github.com/search/repositories?q={query}&sort={sort}&order=desc&per_page={limit}"
+    headers = {
+        "User-Agent": "UsualSkillBot/1.0 (Developer Tools Explorer)",
+        "Accept": "application/vnd.github.v3+json"
+    }
+    try:
+        response = requests.get(url, headers=headers, timeout=15)
+        if response.status_code == 200:
+            items = response.json().get("items", [])
+            repos = []
+            for item in items:
+                repos.append({
+                    "Name": item.get("name"),
+                    "Full_Name": item.get("full_name"),
+                    "URL": item.get("html_url"),
+                    "Description": item.get("description") or "",
+                    "Stars": item.get("stargazers_count"),
+                    "Updated_At": item.get("updated_at"),
+                    "Language": item.get("language")
+                })
+            if not repos:
+                return f"No GitHub repositories found matching query: {query}"
+            df = pd.DataFrame(repos)
+            df.to_excel(output_filepath, index=False)
+            return f"Successfully fetched {len(repos)} GitHub repositories and saved to: {output_filepath}"
+        else:
+            return f"Failed to fetch from GitHub API. Status code: {response.status_code}"
+    except Exception as e:
+        return f"Error fetching GitHub repositories: {e}"
+
 def generate_pyside_gui_app(app_title: str, script_name: str, target_dir: str) -> str:
     """
     Generates a complete, runnable PySide6 Python file that wraps an office script.

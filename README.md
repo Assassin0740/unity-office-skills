@@ -45,5 +45,7 @@ The script `usual_skills.py` exposes the following skills (tools) to the AI Agen
 | `excel_split_by_column(filepath, split_column, output_dir)` | Splits a spreadsheet into regional/categorical sheets based on column values. |
 | `excel_quick_summary(filepath, preview_rows)` | Inspects columns, shape, and head preview of any spreadsheet. |
 | `doc_read_text(filepath, max_chars)` | Extracts text from `.docx`, `.pdf`, `.txt` documents. |
+| `web_scrape_rss_feed(feed_url, output_filepath)` | Crawls tech RSS feeds (like Unity Blog) and saves articles to an Excel file. |
+| `web_scrape_github_repos(query, output_filepath, sort, limit)` | Searches/crawls trending GitHub repositories (C# & Unity) and saves to Excel. |
 | `generate_pyside_gui_app(app_title, script_name, target_dir)` | Automatically generates a PySide6 dark-themed desktop app wrapper. |
 | `build_standalone_exe(script_path, output_dir)` | Compiles any Python UI script into a single standalone `.exe` using PyInstaller. |
