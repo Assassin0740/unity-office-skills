@@ -1,0 +1,27 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build artifacts
+build/
+*.spec
+
+# Local virtual environment
+venv/
+.venv/
+env/
+
+# Editor files
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Output distributions (large compiled binaries)
+Dist/
+dist/
+
+# Office temp files
+~$*.xlsx
+~$*.docx
