@@ -16,7 +16,7 @@ def ensure_dependencies(packages: list):
                 import_name = "pypdf"
             __import__(import_name)
         except ImportError:
-            print(f"[UsualSkill] Missing dependency: '{package}'. Installing...")
+            print(f"[agent-office-forge] Missing dependency: '{package}'. Installing...")
             subprocess.check_call([sys.executable, "-m", "pip", "install", package])
 
 # Ensure basic data processing, doc reading, and GUI libraries are available
@@ -456,8 +456,8 @@ class OfficeToolWindow(QMainWindow):
         try:
             import sys
             sys.path.append(r"{DIR_NAME}")
-            import usual_skills
-            result = usual_skills.excel_merge_sheets(self.selected_dir, output_path)
+            import agent_office_forge
+            result = agent_office_forge.excel_merge_sheets(self.selected_dir, output_path)
             self.log_area.append(result)
         except Exception as e:
             self.log_area.append(f"Execution Error: {e}")
@@ -490,7 +490,7 @@ def build_standalone_exe(script_path: str, output_dir: str) -> str:
     ]
     
     try:
-        print(f"[UsualSkill] Starting PyInstaller compilation for {script_path}...")
+        print(f"[agent-office-forge] Starting PyInstaller compilation for {script_path}...")
         result = subprocess.run(command, capture_output=True, text=True, check=True)
         exe_name = os.path.basename(script_path).replace(".py", ".exe")
         output_exe_path = os.path.join(output_dir, exe_name)
@@ -499,4 +499,4 @@ def build_standalone_exe(script_path: str, output_dir: str) -> str:
         return f"Error during PyInstaller packaging: {e.stderr}\nOutput: {e.stdout}"
 
 if __name__ == "__main__":
-    print("Testing UsualSkills...")
+    print("Testing agent-office-forge...")

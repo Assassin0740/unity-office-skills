@@ -94,9 +94,9 @@ class OfficeToolWindow(QMainWindow):
         
         try:
             import sys
-            sys.path.append(r"D:\Programs\UsualSkill")
-            import usual_skills
-            result = usual_skills.excel_merge_sheets(self.selected_dir, output_path)
+            sys.path.append(r"D:\Programs\agent-office-forge")
+            import agent_office_forge
+            result = agent_office_forge.excel_merge_sheets(self.selected_dir, output_path)
             self.log_area.append(result)
         except Exception as e:
             self.log_area.append(f"Execution Error: {e}")

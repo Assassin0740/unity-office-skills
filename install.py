@@ -3,7 +3,7 @@ import subprocess
 
 def run():
     print("===================================================")
-    print("  UsualSkill AI Toolchain - Environment Installer  ")
+    print(" agent-office-forge AI Toolchain - Environment Installer ")
     print("===================================================")
     print()
 
@@ -34,7 +34,7 @@ def run():
 
     print()
     print("===================================================")
-    print("  Installation Successful! UsualSkill is Ready.     ")
+    print(" Installation Successful! agent-office-forge is Ready. ")
     print("===================================================")
 
 if __name__ == "__main__":

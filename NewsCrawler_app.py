@@ -165,10 +165,10 @@ class NewsCrawlerWindow(QMainWindow):
         
         try:
             # 引入爬虫工具库
-            sys.path.append(r"D:\Programs\UsualSkill")
-            import usual_skills
+            sys.path.append(r"D:\Programs\agent-office-forge")
+            import agent_office_forge
             
-            result = usual_skills.web_scrape_rss_feed(feed_url, output_path)
+            result = agent_office_forge.web_scrape_rss_feed(feed_url, output_path)
             self.log_area.append(f"[结果] {result}")
             
             # 如果成功，用 pandas 读取并预览前 3 条新闻到日志中

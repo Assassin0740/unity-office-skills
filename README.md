@@ -1,4 +1,4 @@
-# UsualSkill: AI Agent Office Automation & Toolchain Repository
+# agent-office-forge: AI Agent Office Automation & Toolchain Repository
 
 A structured repository for **AI Agent Skills (Tools)** focusing on office productivity, data processing, and rapid desktop GUI software creation.
 
@@ -7,12 +7,12 @@ A structured repository for **AI Agent Skills (Tools)** focusing on office produ
 ## 📁 Repository Structure
 
 ```
-UsualSkill/
+agent-office-forge/
 ├── .git/                 # Local Git Repository
 ├── .gitignore            # Git ignore rules for PyInstaller builds
 ├── README.md             # This documentation file
 ├── install.py            # One-click environment dependencies installer
-├── usual_skills.py       # Core data processing & desktop app creation Python Skills
+├── agent_office_forge.py # Core data processing & desktop app creation Python Skills
 └── prompts/
     └── office_developer_guide.md # AI developer instructions for using the toolset
 
@@ -35,7 +35,7 @@ python install.py
 
 ## 🛠️ Exposed AI Agent Skills
 
-The script `usual_skills.py` exposes the following skills (tools) to the AI Agent:
+The script `agent_office_forge.py` exposes the following skills (tools) to the AI Agent:
 
 | Skill Function | Description |
 | :--- | :--- |
